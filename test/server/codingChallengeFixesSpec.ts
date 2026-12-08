@@ -36,4 +36,13 @@ describe('codingChallengeFixes', () => {
       expect(fs.existsSync('./data/static/codefixes/' + challenge + '.info.yml'), `Coding challenge ${challenge} does not have an info YAML file`).to.equal(true)
     }
   })
+
+  it('should not embed user input into the SQL string of unionSqlInjectionChallenge_3 fix option', () => {
+    const source = fs.readFileSync('./data/static/codefixes/unionSqlInjectionChallenge_3.ts', 'utf8')
+    // no template-literal interpolation of the search criteria inside the query string
+    expect(source).to.not.match(/query\(\s*`[^`]*\$\{criteria\}/)
+    // query uses bound parameters instead
+    expect(source).to.contain('replacements')
+    expect(source).to.contain(':pattern')
+  })
 })
